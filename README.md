@@ -4,17 +4,18 @@ Blender 4 and 5 workspace sync and relative-link validation add-on for [Project 
 
 ## Features
 
-- One-click Discord sign-in via local loopback (`127.0.0.1`) gated to approved Contributors (`Contributor+`) with a signed CLA.
+- One-click Discord sign-in via single-use loopback code exchange into a workspace-scoped token stored with `0600` permissions (never stored inside `userpref.blend`), with automatic server preset and workspace folder persistence.
 - Unified local workspace directory (`~/Stairway/` by default) with `Assets/` and selective `Shots/<department>/<shotCode>/` sync.
-- File-level SHA-256 deduplication and Cloudflare R2 presigned single/multipart transfers.
-- Pre-flight relative path (`//`) normalization and non-blocking warnings for external paths, missing links, or large packed images (`>= 5 MB`).
-- Automatic Discord DM supervisor approval flow when pushing more than 25 MB of new objects as a Contributor.
+- File-level SHA-256 deduplication, streaming/concurrent cloud storage presigned transfers, optimistic version conflict detection, safe pull backups (`.stairway-trash/`), deletion replication, and `.stairwayignore` support.
+- Automatic open/save external-link audit popup showing where each out-of-workspace, missing, or non-relative asset is used (`Material`, `Object`, `Node`, or linked library + disk path), with one-click copy into workspace and blocking preflight before upload.
+- Separate `Save WIP` checkpoints vs one-click `Submit Claimed Shot` (auto-saves dirty workspace `.blend` edits, pushes local shot changes, renders H.264/MPEG4 playblast or uploads an existing `.mp4`/`.mov`/`.webm` video, and submits to Grab-box).
+- Web-configurable studio, department, and user workspace quotas/permissions with automatic Discord DM and staff queue supervisor approval flow.
 
 ## Installation
 
 1. Download `stairway_sync.zip` from Grab-box on Project Stairway or the Releases tab of this repository.
 2. In Blender 4.x or 5.x, open **Edit > Preferences > Add-ons > Install from Disk** and select `stairway_sync.zip`.
-3. Enable **Project Stairway Workspace Sync**.
+3. Enable **Pipeline: Project Stairway Sync** (`Project Stairway Sync`).
 4. Open the 3D Viewport N-panel (`N`) -> **Stairway** tab and click **Sign in with Discord**.
 
 ## Requirements
