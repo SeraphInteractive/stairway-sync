@@ -23,24 +23,56 @@ jobs:
       - name: Compile Python sources
         run: python -m py_compile stairway_sync/*.py
 
-      - name: Build stairway_sync.zip
+      - name: Resolve release metadata
+        id: meta
+        run: |
+          python - << 'PY'
+          import os, pathlib, re
+
+          ref = os.environ.get("GITHUB_REF", "")
+          ref_name = os.environ.get("GITHUB_REF_NAME", "")
+          version = ""
+          if ref.startswith("refs/tags/v"):
+              version = ref_name[1:]
+          elif pathlib.Path("CHANGELOG.md").exists():
+              for line in pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8").splitlines():
+                  m = re.match(r"^##\s+\[?v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)(?:\]|\s|$)", line)
+                  if m:
+                      version = m.group(1)
+                      break
+          if not version:
+              init = pathlib.Path("stairway_sync/__init__.py").read_text(encoding="utf-8")
+              m = re.search(r"""["']version["']\s*:\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)""", init)
+              if not m:
+                  raise SystemExit("Failed to parse addon version")
+              version = f"{m.group(1)}.{m.group(2)}.{m.group(3)}"
+          archive = f"dist/stairway_sync-{version}.zip"
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"version={version}\n")
+              fh.write(f"archive={archive}\n")
+          PY
+
+      - name: Build versioned archive
         run: |
           mkdir -p dist
           python - << 'PY'
-          import pathlib, zipfile
+          import os, pathlib, zipfile
 
+          archive = os.environ["ARCHIVE"]
           src = pathlib.Path("stairway_sync")
-          with zipfile.ZipFile("dist/stairway_sync.zip", "w", zipfile.ZIP_DEFLATED) as zf:
+          with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zf:
               for path in sorted(src.rglob("*")):
                   if path.is_file() and "__pycache__" not in path.parts:
                       zf.write(path, path.as_posix())
           PY
-          python -m zipfile -t dist/stairway_sync.zip
+          python -m zipfile -t "${ARCHIVE}"
+        env:
+          ARCHIVE: ${{ steps.meta.outputs.archive }}
 
       - uses: actions/upload-artifact@v4
         with:
-          name: stairway_sync
-          path: dist/stairway_sync.zip
+          name: stairway_sync-${{ steps.meta.outputs.version }}
+          path: ${{ steps.meta.outputs.archive }}
 
       - name: Extract changelog notes
         if: startsWith(github.ref, 'refs/tags/v')
@@ -72,6 +104,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
+          ARCHIVE: ${{ steps.meta.outputs.archive }}
         run: |
           PRERELEASE_FLAG=""
           if [[ "${GITHUB_REF_NAME}" == *-* ]]; then
@@ -81,4 +114,4 @@ jobs:
           if [[ -f dist/release-notes.md ]]; then
             NOTES_FLAG="--notes-file dist/release-notes.md"
           fi
-          gh release create "${GITHUB_REF_NAME}" dist/stairway_sync.zip ${NOTES_FLAG} ${PRERELEASE_FLAG} || gh release upload "${GITHUB_REF_NAME}" dist/stairway_sync.zip --clobber
+          gh release create "${GITHUB_REF_NAME}" "${ARCHIVE}" ${NOTES_FLAG} ${PRERELEASE_FLAG} || gh release upload "${GITHUB_REF_NAME}" "${ARCHIVE}" --clobber

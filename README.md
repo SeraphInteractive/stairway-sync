@@ -13,8 +13,8 @@ Blender 4 and 5 workspace sync and relative-link validation add-on for [Project 
 
 ## Installation
 
-1. Download `stairway_sync.zip` from Grab-box on Project Stairway or the Releases tab of this repository.
-2. In Blender 4.x or 5.x, open **Edit > Preferences > Add-ons > Install from Disk** and select `stairway_sync.zip`.
+1. Download the `stairway_sync-<version>.zip` archive from Grab-box on Project Stairway or the Releases tab of this repository.
+2. In Blender 4.x or 5.x, open **Edit > Preferences > Add-ons > Install from Disk** and select the downloaded zip file.
 3. Enable **Pipeline: Project Stairway Sync** (`Project Stairway Sync`).
 4. Open the 3D Viewport N-panel (`N`) -> **Stairway** tab and click **Sign in with Discord**.
 
