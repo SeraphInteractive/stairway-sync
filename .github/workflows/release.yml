@@ -42,6 +42,32 @@ jobs:
           name: stairway_sync
           path: dist/stairway_sync.zip
 
+      - name: Extract changelog notes
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          python - << 'PY'
+          import os, pathlib, re
+
+          tag = os.environ["GITHUB_REF_NAME"]
+          ver = tag.lstrip("v")
+          pat = re.compile(rf"^##\s+\[?(?:v?{re.escape(ver)})(?:\]|\s|$)")
+          lines = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8").splitlines()
+          captured = []
+          inside = False
+          for line in lines:
+              if line.startswith("## "):
+                  if inside:
+                      break
+                  if pat.match(line):
+                      inside = True
+                      continue
+              elif inside:
+                  captured.append(line)
+          notes = "\n".join(captured).strip()
+          if notes:
+              pathlib.Path("dist/release-notes.md").write_text(notes + "\n", encoding="utf-8")
+          PY
+
       - name: Attach release asset on tag
         if: startsWith(github.ref, 'refs/tags/v')
         env:
@@ -51,4 +77,8 @@ jobs:
           if [[ "${GITHUB_REF_NAME}" == *-* ]]; then
             PRERELEASE_FLAG="--prerelease"
           fi
-          gh release create "${GITHUB_REF_NAME}" dist/stairway_sync.zip --generate-notes ${PRERELEASE_FLAG} || gh release upload "${GITHUB_REF_NAME}" dist/stairway_sync.zip --clobber
+          NOTES_FLAG="--generate-notes"
+          if [[ -f dist/release-notes.md ]]; then
+            NOTES_FLAG="--notes-file dist/release-notes.md"
+          fi
+          gh release create "${GITHUB_REF_NAME}" dist/stairway_sync.zip ${NOTES_FLAG} ${PRERELEASE_FLAG} || gh release upload "${GITHUB_REF_NAME}" dist/stairway_sync.zip --clobber
