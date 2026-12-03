@@ -8,7 +8,7 @@ Blender 4 and 5 workspace sync and relative-link validation add-on for [Project 
 - Unified local workspace directory (`~/Stairway/` by default) with `Assets/` and selective `Shots/<department>/<shotCode>/` sync.
 - File-level SHA-256 deduplication, streaming/concurrent cloud storage presigned transfers, optimistic version conflict detection, safe pull backups (`.stairway-trash/`), deletion replication, and `.stairwayignore` support.
 - Automatic open/save external-link audit popup showing where each out-of-workspace, missing, or non-relative asset is used (`Material`, `Object`, `Node`, or linked library + disk path), with one-click copy into workspace and blocking preflight before upload.
-- Separate `Save WIP` checkpoints vs one-click `Submit Claimed Shot` (auto-saves dirty workspace `.blend` edits, pushes local shot changes, renders H.264/MPEG4 playblast or uploads an existing `.mp4`/`.mov`/`.webm` video, and submits to Grab-box).
+- Separate `Save WIP` checkpoints (plus supervisor starter-scene uploads into open department task folders) vs one-click `Submit Claimed Shot` (auto-saves dirty workspace `.blend` edits, pushes local shot changes, renders H.264/MPEG4 playblast or uploads an existing `.mp4`/`.mov`/`.webm` video, and submits to Grab-box).
 - Web-configurable studio, department, and user workspace quotas/permissions with automatic Discord DM and staff queue supervisor approval flow.
 
 ## Installation
