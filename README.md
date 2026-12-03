@@ -4,10 +4,10 @@ Blender 4 and 5 workspace sync and relative-link validation add-on for [Project 
 
 ## Features
 
-- One-click Discord sign-in via single-use loopback code exchange into a workspace-scoped token stored with `0600` permissions (never stored inside `userpref.blend`), with automatic server preset and workspace folder persistence.
-- Unified local workspace directory (`~/Stairway/` by default) with `Assets/` and selective `Shots/<department>/<shotCode>/` sync.
-- File-level SHA-256 deduplication, streaming/concurrent cloud storage presigned transfers, optimistic version conflict detection, safe pull backups (`.stairway-trash/`), deletion replication, and `.stairwayignore` support.
-- Automatic open/save external-link audit popup showing where each out-of-workspace, missing, or non-relative asset is used (`Material`, `Object`, `Node`, or linked library + disk path), with one-click copy into workspace and blocking preflight before upload.
+- One-click Discord sign-in via PKCE (`S256`) single-use loopback POST handoff into a workspace-scoped token stored with `0600` permissions (never stored inside `userpref.blend`), with persistent server preset/workspace settings and web-side device sign-out.
+- Unified local workspace directory (`~/Stairway/` by default) with `Assets/` and selective `Shots/<department>/<shotCode>/` sync, symlink/executable blocking, and `.blend` header checks.
+- File-level SHA-256 deduplication, streaming/concurrent cloud storage presigned transfers, background fingerprint checks on >256 MB uploads, optimistic version conflict detection, safe pull backups (`.stairway-trash/`), deletion replication, and `.stairwayignore` support.
+- Safe scene opens (`use_scripts=False`) with embedded script/driver notices, plus automatic open/save external-link audit popups (`Material`, `Object`, `Node`, or linked library + disk path) and one-click copy into workspace.
 - Separate `Save WIP` checkpoints (plus supervisor starter-scene uploads into open department task folders) vs one-click `Submit Claimed Shot` (auto-saves dirty workspace `.blend` edits, pushes local shot changes, renders H.264/MPEG4 playblast or uploads an existing `.mp4`/`.mov`/`.webm` video, and submits to Grab-box).
 - Web-configurable studio, department, and user workspace quotas/permissions with automatic Discord DM and staff queue supervisor approval flow.
 
